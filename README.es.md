@@ -1,112 +1,68 @@
-# Plantilla de Proyecto de Ciencia de Datos
+![California Housing Clustering](assets/banner.jpg)
 
-Esta plantilla está diseñada para impulsar proyectos de ciencia de datos proporcionando una configuración básica para conexiones de base de datos, procesamiento de datos, y desarrollo de modelos de aprendizaje automático. Incluye una organización estructurada de carpetas para tus conjuntos de datos y un conjunto de paquetes de Python predefinidos necesarios para la mayoría de las tareas de ciencia de datos.
+# Sistema de Agrupación de Casas (California Housing)
 
-## Estructura
+Proyecto de Machine Learning híbrido (aprendizaje no supervisado + supervisado) sobre el conjunto de datos **California Housing**, utilizando las variables `Latitude`, `Longitude` y `MedInc`:
 
-El proyecto está organizado de la siguiente manera:
+1. **Clustering no supervisado (`K-Means`, $k=6$)**: agrupa las viviendas en 6 regiones socio-geográficas.
+2. **Clasificación supervisada (`RandomForestClassifier`)**: aprende a predecir el cluster asignado por K-Means sobre datos nuevos con un **99.56% de accuracy** en test.
 
-- **`src/app.py`** → Script principal de Python donde correrá tu proyecto.
-- **`src/explore.ipynb`** → Notebook para exploración y pruebas. Una vez finalizada la exploración, migra el código limpio a `app.py`.
-- **`src/utils.py`** → Funciones auxiliares, como conexión a bases de datos.
-- **`requirements.txt`** → Lista de paquetes de Python necesarios.
-- **`models/`** → Contendrá tus clases de modelos SQLAlchemy.
-- **`data/`** → Almacena los datasets en diferentes etapas:
-  - **`data/raw/`** → Datos sin procesar.
-  - **`data/interim/`** → Datos transformados temporalmente.
-  - **`data/processed/`** → Datos listos para análisis.
+---
 
+## Estructura del Proyecto
 
-## ⚡ Configuración Inicial en Codespaces (Recomendado)
+- **`assets/banner.jpg`** → Banner del proyecto para GitHub.
+- **`data/raw/housing.csv`** → Conjunto de datos California Housing.
+- **`src/explore.ipynb`** → Notebook interactivo con el análisis exploratorio, gráficas de clusters (`train` y `test`), comparación de 4 clasificadores y matriz de confusión.
+- **`src/app.py`** → Script reproducible que entrena ambos modelos y los guarda en `models/`.
+- **`models/`** → Modelos serializados con `joblib`:
+  - `kmeans_6_clusters.joblib`
+  - `supervised_classifier.joblib`
+- **`requirements.txt`** → Dependencias de Python del proyecto.
 
-No es necesario realizar ninguna configuración manual, ya que **Codespaces se configura automáticamente** con los archivos predefinidos que ha creado la academia para ti. Simplemente sigue estos pasos:
+---
 
-1. **Espera a que el entorno se configure automáticamente**.
-   - Todos los paquetes necesarios y la base de datos se instalarán por sí mismos.
-   - El `username` y `db_name` creados automáticamente están en el archivo **`.env`** en la raíz del proyecto.
-2. **Una vez que Codespaces esté listo, puedes comenzar a trabajar inmediatamente**.
+## Cómo Levantar y Probar el Proyecto
 
-
-## 💻 Configuración en Local (Solo si no puedes usar Codespaces)
-
-**Prerrequisitos**
-
-Asegúrate de tener Python 3.11+ instalado en tu máquina. También necesitarás pip para instalar los paquetes de Python.
-
-**Instalación**
-
-Clona el repositorio del proyecto en tu máquina local.
-
-Navega hasta el directorio del proyecto e instala los paquetes de Python requeridos:
+### 1. Clonar e instalar dependencias
 
 ```bash
+git clone <URL_DEL_REPOSITORIO>
+cd machine-learning-python2
 pip install -r requirements.txt
 ```
 
-**Crear una base de datos (si es necesario)**
+> Si quieres ejecutar el notebook desde terminal, asegúrate de tener `nbconvert` e `ipykernel`:
+> ```bash
+> pip install nbconvert ipykernel joblib scikit-learn matplotlib seaborn pandas numpy requests
+> ```
 
-Crea una nueva base de datos dentro del motor Postgres personalizando y ejecutando el siguiente comando: 
+### 2. Ejecutar el pipeline principal (`app.py`)
 
-```bash
-$ psql -U postgres -c "DO \$\$ BEGIN 
-    CREATE USER mi_usuario WITH PASSWORD 'mi_contraseña'; 
-    CREATE DATABASE mi_base_de_datos OWNER mi_usuario; 
-END \$\$;"
-```
-Conéctate al motor Postgres para usar tu base de datos, manipular tablas y datos: 
-
-```bash
-$ psql -U mi_usuario -d mi_base_de_datos
-```
-
-¡Una vez que estés dentro de PSQL podrás crear tablas, hacer consultas, insertar, actualizar o eliminar datos y mucho más!
-
-**Variables de entorno**
-
-Crea un archivo .env en el directorio raíz del proyecto para almacenar tus variables de entorno, como tu cadena de conexión a la base de datos:
-
-```makefile
-DATABASE_URL="postgresql://<USUARIO>:<CONTRASEÑA>@<HOST>:<PUERTO>/<NOMBRE_BD>"
-
-#example
-DATABASE_URL="postgresql://mi_usuario:mi_contraseña@localhost:5432/mi_base_de_datos"
-```
-
-## Ejecutando la Aplicación
-
-Para ejecutar la aplicación, ejecuta el script app.py desde la raíz del directorio del proyecto:
+Entrena el modelo `K-Means` (6 clusters), evalúa el clasificador supervisado (`RandomForestClassifier`) y guarda ambos modelos en `models/`:
 
 ```bash
 python src/app.py
 ```
 
-## Añadiendo Modelos
+### 3. Ejecutar el notebook completo (`explore.ipynb`)
 
-Para añadir clases de modelos SQLAlchemy, crea nuevos archivos de script de Python dentro del directorio models/. Estas clases deben ser definidas de acuerdo a tu esquema de base de datos.
+Para re-ejecutar todas las celdas y actualizar las gráficas incrustadas:
 
-Definición del modelo de ejemplo (`models/example_model.py`):
-
-```py
-from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
-
-Base = declarative_base()
-
-class ExampleModel(Base):
-    __tablename__ = 'example_table'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(unique=True)
+```bash
+python -m jupyter nbconvert --to notebook --execute --inplace src/explore.ipynb
 ```
 
-## Trabajando con Datos
+O ábrelo directamente en VS Code / Jupyter Lab:
 
-Puedes colocar tus conjuntos de datos brutos en el directorio data/raw, conjuntos de datos intermedios en data/interim, y los conjuntos de datos procesados listos para el análisis en data/processed.
+```bash
+jupyter lab src/explore.ipynb
+```
 
-Para procesar datos, puedes modificar el script app.py para incluir tus pasos de procesamiento de datos, utilizando pandas para la manipulación y análisis de datos.
+### 4. Probar los modelos guardados (Inferencia)
 
-## Contribuyentes
+Verifica que `kmeans_6_clusters.joblib` y `supervised_classifier.joblib` se cargan correctamente y predicen sobre un punto de ejemplo:
 
-Esta plantilla fue construida como parte del [Data Science and Machine Learning Bootcamp](https://4geeksacademy.com/us/coding-bootcamps/datascience-machine-learning) de 4Geeks Academy por [Alejandro Sanchez](https://twitter.com/alesanchezr) y muchos otros contribuyentes. Descubre más sobre [los programas BootCamp de 4Geeks Academy](https://4geeksacademy.com/us/programs) aquí.
-
-Otras plantillas y recursos como este se pueden encontrar en la página de GitHub de la escuela.
+```bash
+python -c "import joblib, pandas as pd; km = joblib.load('models/kmeans_6_clusters.joblib'); clf = joblib.load('models/supervised_classifier.joblib'); sample = pd.DataFrame([[37.88, -122.23, 8.3252]], columns=['Latitude','Longitude','MedInc']); print('KMeans:', km.predict(sample), 'Supervised:', clf.predict(sample))"
+```

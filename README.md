@@ -1,112 +1,64 @@
-# Data Science Project Boilerplate
+![California Housing Clustering](assets/banner.jpg)
 
-This boilerplate is designed to kickstart data science projects by providing a basic setup for database connections, data processing, and machine learning model development. It includes a structured folder organization for your datasets and a set of pre-defined Python packages necessary for most data science tasks.
+# California Housing Clustering System
 
-## Structure
+Hybrid Machine Learning project (unsupervised + supervised learning) using the **California Housing** dataset (`Latitude`, `Longitude`, and `MedInc`):
 
-The project is organized as follows:
+1. **Unsupervised Clustering (`K-Means`, $k=6$)**: groups houses into 6 socio-geographic clusters.
+2. **Supervised Classification (`RandomForestClassifier`)**: learns to predict the K-Means cluster on unseen data with **99.56% test accuracy**.
 
-- **`src/app.py`** → Main Python script where your project will run.
-- **`src/explore.ipynb`** → Notebook for exploration and testing. Once exploration is complete, migrate the clean code to `app.py`.
-- **`src/utils.py`** → Auxiliary functions, such as database connection.
-- **`requirements.txt`** → List of required Python packages.
-- **`models/`** → Will contain your SQLAlchemy model classes.
-- **`data/`** → Stores datasets at different stages:
-  - **`data/raw/`** → Raw data.
-  - **`data/interim/`** → Temporarily transformed data.
-  - **`data/processed/`** → Data ready for analysis.
+---
 
+## Project Structure
 
-## ⚡ Initial Setup in Codespaces (Recommended)
+- **`assets/banner.jpg`** → GitHub repository banner.
+- **`data/raw/housing.csv`** → California Housing dataset.
+- **`src/explore.ipynb`** → Exploratory notebook with cluster maps (`train` & `test`), classifier comparison, and confusion matrix.
+- **`src/app.py`** → Reproducible script that trains and saves both models into `models/`.
+- **`models/`** → Serialized models (`joblib`):
+  - `kmeans_6_clusters.joblib`
+  - `supervised_classifier.joblib`
+- **`requirements.txt`** → Python dependencies.
 
-No manual setup is required, as **Codespaces is automatically configured** with the predefined files created by the academy for you. Just follow these steps:
+---
 
-1. **Wait for the environment to configure automatically**.
-   - All necessary packages and the database will install themselves.
-   - The automatically created `username` and `db_name` are in the **`.env`** file at the root of the project.
-2. **Once Codespaces is ready, you can start working immediately**.
+## Setup & Usage
 
-
-## 💻 Local Setup (Only if you can't use Codespaces)
-
-**Prerequisites**
-
-Make sure you have Python 3.11+ installed on your machine. You will also need pip to install the Python packages.
-
-**Installation**
-
-Clone the project repository to your local machine.
-
-Navigate to the project directory and install the required Python packages:
+### 1. Install dependencies
 
 ```bash
+git clone <REPOSITORY_URL>
+cd machine-learning-python2
 pip install -r requirements.txt
 ```
 
-**Create a database (if necessary)**
+> To execute the notebook from the CLI, ensure `nbconvert` and `ipykernel` are installed:
+> ```bash
+> pip install nbconvert ipykernel joblib scikit-learn matplotlib seaborn pandas numpy requests
+> ```
 
-Create a new database within the Postgres engine by customizing and executing the following command:
+### 2. Run the main pipeline (`app.py`)
 
-```bash
-$ psql -U postgres -c "DO \$\$ BEGIN 
-    CREATE USER my_user WITH PASSWORD 'my_password'; 
-    CREATE DATABASE my_database OWNER my_user; 
-END \$\$;"
-```
-Connect to the Postgres engine to use your database, manipulate tables, and data:
-
-```bash
-$ psql -U my_user -d my_database
-```
-
-Once inside PSQL, you can create tables, run queries, insert, update, or delete data, and much more!
-
-**Environment Variables**
-
-Create a .env file in the root directory of the project to store your environment variables, such as your database connection string:
-
-```makefile
-DATABASE_URL="postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>"
-
-#example
-DATABASE_URL="postgresql://my_user:my_password@localhost:5432/my_database"
-```
-
-## Running the Application
-
-To run the application, execute the app.py script from the root directory of the project:
+Trains `K-Means` (6 clusters), evaluates `RandomForestClassifier`, and saves both models in `models/`:
 
 ```bash
 python src/app.py
 ```
 
-## Adding Models
+### 3. Execute the notebook (`explore.ipynb`)
 
-To add SQLAlchemy model classes, create new Python script files within the models/ directory. These classes should be defined according to your database schema.
-
-Example model definition (`models/example_model.py`):
-
-```py
-from sqlalchemy.orm import declarative_base
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
-
-Base = declarative_base()
-
-class ExampleModel(Base):
-    __tablename__ = 'example_table'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(unique=True)
+```bash
+python -m jupyter nbconvert --to notebook --execute --inplace src/explore.ipynb
 ```
 
-## Working with Data
+Or open it interactively:
 
-You can place your raw datasets in the data/raw directory, intermediate datasets in data/interim, and processed datasets ready for analysis in data/processed.
+```bash
+jupyter lab src/explore.ipynb
+```
 
-To process data, you can modify the app.py script to include your data processing steps, using pandas for data manipulation and analysis.
+### 4. Test saved models (Inference)
 
-## Contributors
-
-This template was built as part of the [Data Science and Machine Learning Bootcamp](https://4geeksacademy.com/us/coding-bootcamps/datascience-machine-learning) by 4Geeks Academy by [Alejandro Sanchez](https://twitter.com/alesanchezr) and many other contributors. Learn more about [4Geeks Academy BootCamp programs](https://4geeksacademy.com/us/programs) here.
-
-Other templates and resources like this can be found on the school's GitHub page.
+```bash
+python -c "import joblib, pandas as pd; km = joblib.load('models/kmeans_6_clusters.joblib'); clf = joblib.load('models/supervised_classifier.joblib'); sample = pd.DataFrame([[37.88, -122.23, 8.3252]], columns=['Latitude','Longitude','MedInc']); print('KMeans:', km.predict(sample), 'Supervised:', clf.predict(sample))"
+```
